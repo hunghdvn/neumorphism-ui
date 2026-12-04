@@ -1,5 +1,15 @@
 # @neumorphism-ui/elements
 
+## 1.0.1
+
+### Patch Changes
+
+- 6af2c68: In a `neu-button-group`, an icon button (including a subclass defined under another tag) stretches to the height of a taller neighbour, or in a vertical group to the group's width, instead of keeping its own size. It never shrinks below its size.
+- 02a8acc: `neu-icon` now renders SVG sources whose root is a prefixed `<svg:svg>`, with or without a default namespace, instead of rendering nothing.
+- c298158: Enter in a text or number field now treats an `<input type="image">` as the form's default button when it comes first in tree order, as a native input does.
+- 589515a: Inserting many radios into a `neu-radio-group` is no longer quadratic. A connecting radio that can neither be the selected one nor take the Tab stop now updates only itself, instead of resyncing the whole group. Every radio and the form value are still right as soon as each radio is inserted.
+- 17fcae0: A server-rendered component that gets defined while the page is still streaming (an `async` module script, a dynamic `import()`) now waits for the parser to move past it before adopting its declarative shadow root. Before, it could adopt a root whose last text was still arriving, and that text then appeared twice (for example a field's error text).
+
 ## 1.0.0
 
 ### Major Changes
