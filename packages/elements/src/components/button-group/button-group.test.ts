@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser';
 import { NeuButton } from '../../button.js';
 import { NeuButtonGroup } from '../../button-group.js';
 import { NeuIconButton } from '../../icon-button.js';
+import '../../avatar.js';
 import { renderDSD } from '../../ssr.js';
 import { axeViolations, internalsOf, mount } from '../../test-utils/helpers.js';
 
@@ -218,6 +219,15 @@ describe('neu-button-group', () => {
     const [large, more, app] = row.children;
     expect(rect(more!).height).toBeCloseTo(rect(large!).height, 1);
     expect(rect(app!).height).toBeCloseTo(rect(large!).height, 1);
+    // Other children that size their own host keep their size in both directions.
+    for (const orientation of ['horizontal', 'vertical']) {
+      const mixed = mount<NeuButtonGroup>(
+        `<neu-button-group label="x" orientation="${orientation}"><neu-button size="lg">Delete permanently</neu-button>` +
+          '<neu-avatar initials="AB" label="A B"></neu-avatar></neu-button-group>',
+      );
+      const avatar = mixed.querySelector('neu-avatar')!;
+      expect([rect(avatar).width, rect(avatar).height]).toEqual([40, 40]);
+    }
     const column = mount<NeuButtonGroup>(
       '<neu-button-group label="x" orientation="vertical"><neu-button>Delete permanently</neu-button><neu-icon-button icon="x" label="More"></neu-icon-button></neu-button-group>',
     );

@@ -1,8 +1,14 @@
 import { buttonBaseStyles } from '../button/button.styles.js';
 
-/** --_neu-ib-size is the square box; neu-button-group reads it as the minimum when it stretches one. */
+/**
+ * --_neu-ib-size is the square box. Once defined, a neu-button-group can stretch it across the
+ * group's axis through --_neu-grp-block / --_neu-grp-inline, never below that size. Not before:
+ * a server-rendered host's :host(:not(:defined)) rule forces min-block-size to auto with
+ * !important, so a stretchable host would collapse to its icon until it upgrades.
+ */
 export const iconButtonStyles = `${buttonBaseStyles}
-:host { --_neu-ib-size: 2.5rem; inline-size: var(--_neu-ib-size); block-size: var(--_neu-ib-size); }
+:host { --_neu-ib-size: 2.5rem; inline-size: var(--_neu-ib-size); block-size: var(--_neu-ib-size); min-inline-size: var(--_neu-ib-size); min-block-size: var(--_neu-ib-size); }
+:host(:defined) { inline-size: var(--_neu-grp-inline, var(--_neu-ib-size)); block-size: var(--_neu-grp-block, var(--_neu-ib-size)); }
 :host([size='sm']) { --_neu-ib-size: 2rem; }
 :host([size='lg']) { --_neu-ib-size: 3rem; }
 .base { inline-size: 100%; block-size: 100%; --_neu-rr: 50%; }
