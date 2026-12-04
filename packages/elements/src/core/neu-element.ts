@@ -281,17 +281,24 @@ export abstract class NeuElement extends ServerSafeHTMLElement {
     if (root && missingRef(root, refs)) return true;
     const content = (node: Node) => node.nodeType !== 3 || node.textContent!.trim();
     if (this.nextSibling !== null || [...this.childNodes].some(content)) return false;
-    for (let node = this.parentNode; node; node = node.parentNode ?? (node as ShadowRoot).host) {
+    // Only a real ShadowRoot leads on to its host: on the Document, `host` is a named property
+    // (a form or image named "host").
+    for (
+      let node = this.parentNode;
+      node;
+      node = node instanceof ShadowRoot ? node.host : node.parentNode
+    ) {
       if (node.nextSibling !== null) return false;
     }
     return true;
   }
 
   /**
-   * Watches the document until a child or a following node shows the parser has moved past the
-   * element, and an unfinished root until its data-ref nodes are complete. Then ensureRoot()
-   * decides again. DOMContentLoaded is the fallback, after which a root that is still unfinished
-   * is rendered afresh.
+   * Watches the tree that holds the element, and every shadow root above it up to the document,
+   * until a child or a following node shows the parser has moved past the element; and an
+   * unfinished root until its data-ref nodes are complete. Then ensureRoot() decides again.
+   * DOMContentLoaded is the fallback, after which a root that is still unfinished is rendered
+   * afresh.
    */
   private waitForParser(root: ShadowRoot | null, refs: readonly string[]): void {
     const resume = (loaded?: Event) => {
@@ -303,7 +310,12 @@ export abstract class NeuElement extends ServerSafeHTMLElement {
       if (!this.parsing(root, refs)) resume();
     });
     const options = { childList: true, subtree: true };
-    observer.observe(document, options);
+    let tree = this.getRootNode();
+    observer.observe(tree, options);
+    while (tree instanceof ShadowRoot) {
+      tree = tree.host.getRootNode();
+      observer.observe(tree, options);
+    }
     if (root) observer.observe(root, options);
     document.addEventListener('DOMContentLoaded', resume);
   }

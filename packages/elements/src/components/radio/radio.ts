@@ -42,7 +42,8 @@ export class NeuRadio extends NeuElement {
   }
 
   protected override connected(): void {
-    (this.closest('neu-radio-group') as { [RESYNC]?: () => void } | null)?.[RESYNC]?.();
+    type Group = { [RESYNC]?: (radio: HTMLElement) => void };
+    (this.closest('neu-radio-group') as Group | null)?.[RESYNC]?.(this);
   }
 
   /** Leaving a group (or the page) must not leave its selection or disabling behind. */

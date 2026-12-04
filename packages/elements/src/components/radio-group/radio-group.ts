@@ -29,8 +29,6 @@ export class NeuRadioGroup extends FormControlElement {
   /** The selected radio as of the last sync, which the form value and validity read. */
   private picked: RadioLink | undefined;
   private observer: MutationObserver | undefined;
-  /** A resync microtask is pending, which covers every radio that connects before it runs. */
-  private resyncQueued = false;
 
   constructor() {
     super();
@@ -116,18 +114,32 @@ export class NeuRadioGroup extends FormControlElement {
   }
 
   /**
-   * Each radio calls this as it connects. The first of a batch syncs at once, so a lone inserted
-   * radio and the form value are right immediately; one sync in a microtask covers the rest of the
-   * batch, instead of a full O(N) sync per radio.
+   * Each radio calls this as it connects. One that can neither be the selected radio nor take the
+   * Tab stop from an earlier one leaves the group as it is, so it only needs its own state: then
+   * inserting N radios costs O(N), not N full syncs. Any other radio (or a caller that passes
+   * none) syncs the whole group, so every radio and the form value are right at once.
    */
-  [RESYNC](): void {
-    if (this.resyncQueued) return;
-    this.resyncQueued = true;
+  [RESYNC](radio?: RadioLink): void {
+    const off = this.isDisabled;
+    const stop = this.stop;
+    if (
+      radio?.[SET_CHECKED] &&
+      valueOf(radio) !== this.current &&
+      (off ||
+        radio.disabled ||
+        (stop?.isConnected &&
+          !stop.disabled &&
+          stop.closest('neu-radio-group') === this &&
+          stop.compareDocumentPosition(radio) & Node.DOCUMENT_POSITION_FOLLOWING))
+    ) {
+      radio[SET_GROUP_DISABLED]!(off);
+      radio[SET_CHECKED]!(false);
+      if (!off && !radio.disabled && radio.getAttribute('tabindex') !== '-1') {
+        radio.setAttribute('tabindex', '-1');
+      }
+      return;
+    }
     this.sync();
-    queueMicrotask(() => {
-      this.resyncQueued = false;
-      if (this.isConnected) this.sync();
-    });
   }
 
   /**

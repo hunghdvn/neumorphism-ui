@@ -406,6 +406,40 @@ describe('declarative shadow DOM', () => {
     });
   });
 
+  test('while loading, a host inside a streaming shadow root resumes when that root gets a following node', async () => {
+    await whileLoading(async () => {
+      const outer = document.createElement('div');
+      document.body.append(outer);
+      const tree = outer.attachShadow({ mode: 'open' });
+      const el = document.createElement('neu-probe') as NeuProbe;
+      el.attachShadow({ mode: 'open' }).innerHTML = '<span data-ref="label" part="label">hi</span>';
+      tree.append(el);
+      await Promise.resolve();
+      expect(el.renders).toBe(0);
+      // The parser moves on inside the outer root; nothing changes in the document itself.
+      tree.append(document.createElement('p'));
+      await Promise.resolve();
+      expect(el.renders).toBe(1);
+    });
+  });
+
+  test('while loading, an element named "host" does not mislead the walk up to the document', async () => {
+    await whileLoading(async () => {
+      // document.host is a named property, so it returns this image (or a form named "host").
+      const image = document.createElement('img');
+      image.setAttribute('name', 'host');
+      document.body.append(image);
+      const el = document.createElement('neu-probe') as NeuProbe;
+      el.attachShadow({ mode: 'open' }).innerHTML = '<span data-ref="label" part="label">hi</span>';
+      document.body.append(el);
+      await Promise.resolve();
+      expect(el.renders).toBe(0);
+      document.body.append(document.createElement('p'));
+      await Promise.resolve();
+      expect(el.renders).toBe(1);
+    });
+  });
+
   test('a declarative root still unfinished when the page has loaded is rendered afresh', async () => {
     await whileLoading(async () => {
       const el = document.createElement('neu-probe') as NeuProbe;
