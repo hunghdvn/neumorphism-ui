@@ -87,14 +87,14 @@ import '@neumorphism-ui/elements/all.js'; // or one tag at a time: '@neumorphism
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@neumorphism-ui/tokens@1.0.0/neu.css"
-  integrity="sha384-ZO0aY5pvfYCq8aInHo5CqaKrG0o0+pd91Ex/YBRLnjKWe3pOiVO6rNPKQLwGPfwS"
+  href="https://cdn.jsdelivr.net/npm/@neumorphism-ui/tokens@1.0.1/neu.css"
+  integrity="sha384-fZUiLCplcuSwn4FPg1U4dwEolD7U2aXkhgW9oYbs+/5qtvyaAdJHPEBNG0h8pigV"
   crossorigin="anonymous"
 />
 <script
   type="module"
-  src="https://cdn.jsdelivr.net/npm/@neumorphism-ui/elements@1.0.0/cdn/neu.min.js"
-  integrity="sha384-DiDBee0Ugd7uameYNtrmn80+MJNitRUQ9CHZIpUTsFww58fsijVckD0eemz5fQtC"
+  src="https://cdn.jsdelivr.net/npm/@neumorphism-ui/elements@1.0.1/cdn/neu.min.js"
+  integrity="sha384-pet9PE95UqUdHj5mpHVfTInVdad4SiYaKcA72ejVnh1EVmDJTcmPQKw5T17cEYEE"
   crossorigin="anonymous"
 ></script>
 ```
