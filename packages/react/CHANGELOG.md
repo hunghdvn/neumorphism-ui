@@ -1,5 +1,16 @@
 # @neumorphism-ui/react
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [6af2c68]
+- Updated dependencies [02a8acc]
+- Updated dependencies [c298158]
+- Updated dependencies [589515a]
+- Updated dependencies [17fcae0]
+  - @neumorphism-ui/elements@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
