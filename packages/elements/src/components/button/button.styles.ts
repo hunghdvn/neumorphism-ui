@@ -3,8 +3,8 @@ import { hostTheme } from '../../core/styles.js';
 /**
  * Look and states shared by every button-like component; sizing is each component's own. A
  * neu-button-group turns the host into a flex box, and the base grows to fill it edge to edge.
+ * `loading` is only a thing on neu-button; icon buttons ignore a stray attribute.
  */
-/** `loading` is only a thing on neu-button; icon buttons ignore a stray attribute. */
 const shared = (loading: boolean) => `${hostTheme}
 :host { display: inline-block; vertical-align: middle; cursor: pointer; user-select: none; }
 :host(:disabled), :host([disabled])${loading ? ', :host([loading])' : ''} { cursor: not-allowed; }

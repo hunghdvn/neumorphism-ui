@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser';
 import { NeuButton } from '../../button.js';
 import { NeuButtonGroup } from '../../button-group.js';
 import { NeuIconButton } from '../../icon-button.js';
+import '../../avatar.js';
 import { renderDSD } from '../../ssr.js';
 import { axeViolations, internalsOf, mount } from '../../test-utils/helpers.js';
 
@@ -202,6 +203,46 @@ describe('neu-button-group', () => {
     const [first, ...rest] = corners(el);
     expect(first).not.toBe('0px');
     expect(rest).toEqual([first, first, first]);
+  });
+
+  test('icon buttons stretch with taller or wider neighbours and keep at least their own size', () => {
+    const rect = (item: Element) => item.getBoundingClientRect();
+    // A subclass defined under another tag stretches like neu-icon-button.
+    class AppIconButton extends NeuIconButton {
+      static override def = { ...NeuIconButton.def, tag: 'app-icon-button' };
+    }
+    AppIconButton.define();
+    const row = mount<NeuButtonGroup>(
+      '<neu-button-group label="x"><neu-button size="lg">Save</neu-button><neu-icon-button icon="x" label="More"></neu-icon-button>' +
+        '<app-icon-button icon="x" label="App"></app-icon-button></neu-button-group>',
+    );
+    const [large, more, app] = row.children;
+    expect(rect(more!).height).toBeCloseTo(rect(large!).height, 1);
+    expect(rect(app!).height).toBeCloseTo(rect(large!).height, 1);
+    // Other children that size their own host keep their size in both directions.
+    for (const orientation of ['horizontal', 'vertical']) {
+      const mixed = mount<NeuButtonGroup>(
+        `<neu-button-group label="x" orientation="${orientation}"><neu-button size="lg">Delete permanently</neu-button>` +
+          '<neu-avatar initials="AB" label="A B"></neu-avatar></neu-button-group>',
+      );
+      const avatar = mixed.querySelector('neu-avatar')!;
+      expect([rect(avatar).width, rect(avatar).height]).toEqual([40, 40]);
+    }
+    const column = mount<NeuButtonGroup>(
+      '<neu-button-group label="x" orientation="vertical"><neu-button>Delete permanently</neu-button><neu-icon-button icon="x" label="More"></neu-icon-button></neu-button-group>',
+    );
+    const [wide, below] = column.children;
+    expect(rect(below!).width).toBeCloseTo(rect(wide!).width, 1);
+    // A group of icon buttons alone keeps their 40px box in both directions.
+    const icons = '<neu-icon-button icon="x" label="A"></neu-icon-button>'.repeat(2);
+    for (const orientation of ['horizontal', 'vertical']) {
+      const group = mount<NeuButtonGroup>(
+        `<neu-button-group label="x" orientation="${orientation}">${icons}</neu-button-group>`,
+      );
+      for (const item of group.children) {
+        expect([rect(item).width, rect(item).height]).toEqual([40, 40]);
+      }
+    }
   });
 
   test('SSR output is already merged', () => {

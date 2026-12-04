@@ -571,6 +571,79 @@ describe('neu-radio-group', () => {
     await tick();
     expect(await axeViolations(el)).toEqual([]);
   });
+
+  test('inserting many radios resyncs the whole group a bounded number of times', async () => {
+    const el = group('value="r50"', '');
+    await tick();
+    const sync = vi.spyOn(NeuRadioGroup.prototype as unknown as { sync: () => void }, 'sync');
+    try {
+      el.innerHTML = Array.from(
+        { length: 100 },
+        (_, i) => `<neu-radio value="r${i}">R${i}</neu-radio>`,
+      ).join('');
+      // Right after the insert, before any microtask: one radio checked, one Tab stop.
+      const radios = radiosOf(el);
+      expect(checkedOf(el).indexOf(true)).toBe(50);
+      expect(checkedOf(el).filter(Boolean)).toHaveLength(1);
+      expect(tabStops(el)).toEqual([radios[50]]);
+      expect(tabindexes(el).filter((tabindex) => tabindex === '-1')).toHaveLength(99);
+      expect(el.value).toBe('r50');
+      await tick();
+      expect(sync.mock.calls.length).toBeLessThanOrEqual(3);
+    } finally {
+      sync.mockRestore();
+    }
+  });
+
+  test('upgraded radios inserted before the selected one do not each resync the whole group', async () => {
+    // Frameworks create radios with createElement, so they are upgraded before they connect.
+    const el = group('value="r99"', '');
+    await tick();
+    const radios = Array.from({ length: 100 }, (_, i) => {
+      const radio = document.createElement('neu-radio') as NeuRadio;
+      radio.setAttribute('value', `r${i}`);
+      return radio;
+    });
+    const sync = vi.spyOn(NeuRadioGroup.prototype as unknown as { sync: () => void }, 'sync');
+    try {
+      el.replaceChildren(...radios);
+      expect(checkedOf(el).indexOf(true)).toBe(99);
+      expect(checkedOf(el).filter(Boolean)).toHaveLength(1);
+      expect(tabStops(el)).toEqual([radios[99]]);
+      await tick();
+      expect(sync.mock.calls.length).toBeLessThanOrEqual(3);
+    } finally {
+      sync.mockRestore();
+    }
+  });
+
+  test('radios inserted one by one are in line with the group at once', async () => {
+    const form = mountForm('<neu-radio-group name="p" label="Plan" required></neu-radio-group>');
+    const el = form.querySelector('neu-radio-group') as NeuRadioGroup;
+    await tick();
+    el.value = 'b';
+    const make = (value: string) => {
+      const radio = document.createElement('neu-radio') as NeuRadio;
+      radio.setAttribute('value', value);
+      return radio;
+    };
+    const [a, b, c] = ['a', 'b', 'c'].map(make) as [NeuRadio, NeuRadio, NeuRadio];
+    el.append(a);
+    el.append(b);
+    el.append(c);
+    expect(checkedOf(el)).toEqual([false, true, false]);
+    expect(tabindexes(el)).toEqual(['-1', '0', '-1']);
+    expect(el.validity.valueMissing).toBe(false);
+    expect(new FormData(form).get('p')).toBe('b');
+    // A keyed reorder moves the checked radio: it stays checked.
+    el.append(b);
+    expect(b.checked).toBe(true);
+    // With nothing selected, a radio put before the Tab stop takes it.
+    el.value = 'none';
+    const first = make('z');
+    el.prepend(first);
+    expect(tabStops(el)).toEqual([first]);
+  });
 });
 
 test('a slotted label names the group', async () => {
