@@ -229,6 +229,20 @@ describe('neu-icon-button', () => {
     });
   });
 
+  test('outside a group, page CSS can size it smaller and its min sizes stay auto', () => {
+    for (const size of ['md', 'lg']) {
+      // In a plain flex row, so the resolved min size reads "auto" rather than "0px".
+      const row = mount(
+        `<div style="display: flex"><neu-icon-button icon="x" size="${size}" style="width: 28px; height: 28px"></neu-icon-button></div>`,
+      );
+      const el = row.firstElementChild!;
+      const rect = el.getBoundingClientRect();
+      expect([rect.width, rect.height]).toEqual([28, 28]);
+      const style = getComputedStyle(el);
+      expect([style.minInlineSize, style.minBlockSize]).toEqual(['auto', 'auto']);
+    }
+  });
+
   test('shape and size change the box', () => {
     const el = mount<NeuIconButton>('<neu-icon-button icon="x"></neu-icon-button>');
     const width = () => base(el).getBoundingClientRect().width;
