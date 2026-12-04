@@ -115,9 +115,10 @@ export class NeuRadioGroup extends FormControlElement {
 
   /**
    * Each radio calls this as it connects. One that can neither be the selected radio nor take the
-   * Tab stop from an earlier one leaves the group as it is, so it only needs its own state: then
-   * inserting N radios costs O(N), not N full syncs. Any other radio (or a caller that passes
-   * none) syncs the whole group, so every radio and the form value are right at once.
+   * Tab stop (held by the selected radio, or by an earlier one) leaves the group as it is, so it
+   * only needs its own state: then inserting N radios costs O(N), not N full syncs, wherever the
+   * selected radio sits. Any other radio (or a caller that passes none) syncs the whole group, so
+   * every radio and the form value are right at once.
    */
   [RESYNC](radio?: RadioLink): void {
     const off = this.isDisabled;
@@ -130,7 +131,8 @@ export class NeuRadioGroup extends FormControlElement {
         (stop?.isConnected &&
           !stop.disabled &&
           stop.closest('neu-radio-group') === this &&
-          stop.compareDocumentPosition(radio) & Node.DOCUMENT_POSITION_FOLLOWING))
+          (stop === this.picked ||
+            stop.compareDocumentPosition(radio) & Node.DOCUMENT_POSITION_FOLLOWING)))
     ) {
       radio[SET_GROUP_DISABLED]!(off);
       radio[SET_CHECKED]!(false);

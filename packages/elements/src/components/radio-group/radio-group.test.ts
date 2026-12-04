@@ -595,6 +595,28 @@ describe('neu-radio-group', () => {
     }
   });
 
+  test('upgraded radios inserted before the selected one do not each resync the whole group', async () => {
+    // Frameworks create radios with createElement, so they are upgraded before they connect.
+    const el = group('value="r99"', '');
+    await tick();
+    const radios = Array.from({ length: 100 }, (_, i) => {
+      const radio = document.createElement('neu-radio') as NeuRadio;
+      radio.setAttribute('value', `r${i}`);
+      return radio;
+    });
+    const sync = vi.spyOn(NeuRadioGroup.prototype as unknown as { sync: () => void }, 'sync');
+    try {
+      el.replaceChildren(...radios);
+      expect(checkedOf(el).indexOf(true)).toBe(99);
+      expect(checkedOf(el).filter(Boolean)).toHaveLength(1);
+      expect(tabStops(el)).toEqual([radios[99]]);
+      await tick();
+      expect(sync.mock.calls.length).toBeLessThanOrEqual(3);
+    } finally {
+      sync.mockRestore();
+    }
+  });
+
   test('radios inserted one by one are in line with the group at once', async () => {
     const form = mountForm('<neu-radio-group name="p" label="Plan" required></neu-radio-group>');
     const el = form.querySelector('neu-radio-group') as NeuRadioGroup;
