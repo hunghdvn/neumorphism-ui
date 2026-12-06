@@ -712,3 +712,17 @@ test('the label typography sits on ::part(label), so a slotted label inherits it
   expect(part.fontWeight).toBe('600');
   expect(getComputedStyle(el.querySelector('[slot=label]')!).fontWeight).toBe('600');
 });
+
+describe('custom validity', () => {
+  test('ariaInvalid is "false" until the error shows', () => {
+    const el = mount<NeuRadioGroup>(
+      '<neu-radio-group label="Plan" required><neu-radio value="a">A</neu-radio><neu-radio value="b">B</neu-radio></neu-radio-group>',
+    );
+    el.addEventListener('invalid', (event) => event.preventDefault());
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+    el.reportValidity();
+    expect(internalsOf(el).ariaInvalid).toBe('true');
+    radiosOf(el)[1]!.click();
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+  });
+});

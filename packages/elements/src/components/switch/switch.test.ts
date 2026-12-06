@@ -345,3 +345,17 @@ describe('neu-switch', () => {
     expect(await axeViolations(el.parentElement!)).toEqual([]);
   });
 });
+
+describe('custom validity', () => {
+  test('a custom error is exposed while shown', () => {
+    const el = mount<NeuSwitch>('<neu-switch>Updates</neu-switch>');
+    el.addEventListener('invalid', (event) => event.preventDefault());
+    el.setCustomValidity('Must be on');
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+    el.reportValidity();
+    expect(el.validationMessage).toBe('Must be on');
+    expect(internalsOf(el).ariaInvalid).toBe('true');
+    el.setCustomValidity('');
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+  });
+});

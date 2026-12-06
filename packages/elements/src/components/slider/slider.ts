@@ -164,7 +164,10 @@ export class NeuSlider extends FormControlElement {
   }
 
   protected override update(changed: ReadonlySet<string>): void {
-    if (changed.has('disabled')) this.syncDisabledState();
+    if (changed.has('disabled')) {
+      this.syncDisabledState();
+      this.commit();
+    }
     this.sync();
     this.commit();
   }
@@ -173,7 +176,7 @@ export class NeuSlider extends FormControlElement {
     return String(this.current);
   }
   protected validate(): void {
-    this.internals.setValidity({});
+    this.setValidity({});
   }
   protected resetToDefault(): void {
     this.dirty = false;

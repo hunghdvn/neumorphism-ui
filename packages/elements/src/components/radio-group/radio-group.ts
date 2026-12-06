@@ -232,15 +232,12 @@ export class NeuRadioGroup extends FormControlElement {
     return this.formValue();
   }
   protected validate(): void {
-    if (this.props.required === true && !this.picked) {
-      this.internals.setValidity(
-        { valueMissing: true },
-        requiredMessage('radio', 'Please select one of these options.'),
-        this.stop,
-      );
-    } else {
-      this.internals.setValidity({});
-    }
+    const missing = this.props.required === true && !this.picked;
+    this.setValidity(
+      missing ? { valueMissing: true } : {},
+      missing ? requiredMessage('radio', 'Please select one of these options.') : undefined,
+      this.stop,
+    );
   }
   protected resetToDefault(): void {
     this.dirty = false;

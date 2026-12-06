@@ -14,3 +14,5 @@ empty required radio group as invalid from page load, and never exposed a text f
 as invalid.
 
 A disabled control, or one in a disabled fieldset, no longer shows an error.
+
+`neu-slider` shows a red ring while its error is shown, like `neu-switch`.

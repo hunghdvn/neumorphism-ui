@@ -246,3 +246,25 @@ test('internal icons expose no svg part', () => {
   expect(el.shadowRoot!.querySelector('svg')).not.toBeNull();
   expect(el.shadowRoot!.querySelector('[part~=svg]')).toBeNull();
 });
+
+describe('custom validity', () => {
+  test('ariaInvalid is "false" until the error shows', () => {
+    const el = mount<NeuCheckbox>('<neu-checkbox required>Agree</neu-checkbox>');
+    el.addEventListener('invalid', (event) => event.preventDefault());
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+    el.reportValidity();
+    expect(internalsOf(el).ariaInvalid).toBe('true');
+    el.click();
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+  });
+
+  test('disabling stops showing the error', () => {
+    const el = mount<NeuCheckbox>('<neu-checkbox required>Agree</neu-checkbox>');
+    el.addEventListener('invalid', (event) => event.preventDefault());
+    el.reportValidity();
+    expect(el.matches(':state(user-invalid)')).toBe(true);
+    el.disabled = true;
+    expect(el.matches(':state(user-invalid)')).toBe(false);
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+  });
+});
