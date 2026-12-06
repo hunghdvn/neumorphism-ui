@@ -625,8 +625,12 @@ describe('custom validity', () => {
     const form = mountForm('<neu-text-field name="a" label="L" readonly></neu-text-field>');
     const el = quiet(form.querySelector('neu-text-field') as NeuTextField);
     el.setCustomValidity('Taken');
-    expect(el.validity.valid).toBe(true);
+    // Like a readonly native input: the flag is kept, but the control is barred from validation.
+    expect(el.validity.customError).toBe(true);
+    expect(el.willValidate).toBe(false);
     expect(form.checkValidity()).toBe(true);
+    expect(el.reportValidity()).toBe(true);
+    expect(el.matches(':state(user-invalid)')).toBe(false);
     el.readOnly = false;
     expect(el.validity.customError).toBe(true);
     expect(el.validationMessage).toBe('Taken');
@@ -653,5 +657,14 @@ describe('custom validity', () => {
     form.querySelector('fieldset')!.disabled = true;
     expect(el.matches(':state(user-invalid)')).toBe(false);
     expect(inputOf(el).getAttribute('aria-invalid')).toBe('false');
+  });
+
+  test('a disabled field keeps its custom error in validity, like a native input', () => {
+    const el = quiet(mount<NeuTextField>('<neu-text-field label="L" disabled></neu-text-field>'));
+    el.setCustomValidity('Taken');
+    expect(el.validity.customError).toBe(true);
+    expect(el.validationMessage).toBe('Taken');
+    expect(el.willValidate).toBe(false);
+    expect(el.matches(':state(user-invalid)')).toBe(false);
   });
 });

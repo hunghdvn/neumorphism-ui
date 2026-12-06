@@ -726,3 +726,14 @@ describe('custom validity', () => {
     expect(internalsOf(el).ariaInvalid).toBe('false');
   });
 });
+
+test('setCustomValidity does not throw when the tab-stop radio was just removed', () => {
+  const el = mount<NeuRadioGroup>(
+    '<neu-radio-group label="Plan" value="b"><neu-radio value="a">A</neu-radio><neu-radio value="b">B</neu-radio></neu-radio-group>',
+  );
+  el.querySelector('neu-radio[value="b"]')!.remove();
+  expect(() => el.setCustomValidity('That option is gone')).not.toThrow();
+  expect(el.validity.customError).toBe(true);
+  expect(() => el.setCustomValidity('')).not.toThrow();
+  expect(el.validity.customError).toBe(false);
+});

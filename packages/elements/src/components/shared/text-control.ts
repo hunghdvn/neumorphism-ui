@@ -195,9 +195,10 @@ export abstract class TextControlElement extends FormControlElement {
     const input = this.input;
     const source = input ?? this.validityProbe();
     // A disabled or readonly control still sets flags such as typeMismatch, but is barred from
-    // validation and has no message; setValidity() would throw on flags without a message. Like a
-    // barred native control, it never blocks the form: a custom error waits until it is not barred.
-    if (!source.willValidate) this.internals.setValidity({});
+    // validation and has no message; setValidity() would throw on flags without a message. A
+    // custom error stays in validity, as on a native input; the host is barred too (its disabled
+    // or readonly attribute), so it never blocks the form or shows.
+    if (!source.willValidate) this.setValidity({}, undefined, input ?? undefined);
     else {
       this.setValidity(
         source.validity.valid ? {} : copyValidity(source.validity),

@@ -236,7 +236,8 @@ export class NeuRadioGroup extends FormControlElement {
     this.setValidity(
       missing ? { valueMissing: true } : {},
       missing ? requiredMessage('radio', 'Please select one of these options.') : undefined,
-      this.stop,
+      // The tab stop may have just left the group (sync() has not run yet): not a valid anchor.
+      this.stop && this.contains(this.stop) ? this.stop : undefined,
     );
   }
   protected resetToDefault(): void {
