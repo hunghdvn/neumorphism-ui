@@ -351,7 +351,9 @@ export class NeuSelect extends FormControlElement {
       if (off) this.close();
     }
     if (changed.has('value') || changed.has('placeholder')) this.sync();
-    else if (changed.has('required') || changed.has('errorText')) this.commit();
+    else if (changed.has('required') || changed.has('errorText') || changed.has('disabled')) {
+      this.commit();
+    }
   }
 
   protected override connected(): void {
@@ -379,19 +381,20 @@ export class NeuSelect extends FormControlElement {
     return pickOption(this.opts, this.current) ? this.current : null;
   }
   protected validate(): void {
-    if (this.props.required === true && this.chosen() === '') {
-      this.internals.setValidity(
-        { valueMissing: true },
-        requiredMessage('select', 'Please select an item in the list.'),
-        this.ref('combobox') ?? undefined,
-      );
-    } else {
-      this.internals.setValidity({});
-    }
+    const missing = this.props.required === true && this.chosen() === '';
+    this.setValidity(
+      missing ? { valueMissing: true } : {},
+      missing ? requiredMessage('select', 'Please select an item in the list.') : undefined,
+      this.ref('combobox') ?? undefined,
+    );
     setText(
       this.ref('error-text'),
-      String(this.props.errorText) || this.internals.validationMessage,
+      this.customMessage || String(this.props.errorText) || this.internals.validationMessage,
     );
+  }
+
+  protected override exposeInvalid(on: boolean): void {
+    this.ref('combobox')?.setAttribute('aria-invalid', String(on));
   }
   protected resetToDefault(): void {
     this.dirty = false;

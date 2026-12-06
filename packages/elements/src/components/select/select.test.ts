@@ -1181,3 +1181,56 @@ describe('neu-select label slot and icons', () => {
     expect(getComputedStyle(el.querySelector('[slot=label]')!).fontWeight).toBe('600');
   });
 });
+
+describe('custom validity', () => {
+  function quiet<T extends Element>(el: T): T {
+    el.addEventListener('invalid', (event) => event.preventDefault());
+    return el;
+  }
+  const errorTextOf = (el: Element) =>
+    el.shadowRoot!.querySelector('[data-ref="error-text"]')!.textContent;
+
+  test('the combobox carries aria-invalid, false until the error shows', () => {
+    const el = quiet(select('required'));
+    expect(combobox(el).getAttribute('aria-invalid')).toBe('false');
+    el.reportValidity();
+    expect(combobox(el).getAttribute('aria-invalid')).toBe('true');
+    el.value = 'b';
+    expect(combobox(el).getAttribute('aria-invalid')).toBe('false');
+  });
+
+  test("the error text prefers the custom message, then error-text, then the browser's", () => {
+    const el = quiet(select('required error-text="Pick a plan"'));
+    el.reportValidity();
+    expect(errorTextOf(el)).toBe('Pick a plan');
+    el.setCustomValidity('Sold out');
+    expect(errorTextOf(el)).toBe('Sold out');
+    expect(el.validationMessage).toBe('Sold out');
+    el.setCustomValidity('');
+    expect(errorTextOf(el)).toBe('Pick a plan');
+    el.removeAttribute('error-text');
+    expect(errorTextOf(el)).toBe(el.validationMessage);
+    expect(errorTextOf(el)).not.toBe('');
+  });
+
+  test('disabling the select stops showing its error', () => {
+    const el = quiet(select('required'));
+    el.reportValidity();
+    expect(el.matches(':state(user-invalid)')).toBe(true);
+    el.disabled = true;
+    expect(el.matches(':state(user-invalid)')).toBe(false);
+    expect(combobox(el).getAttribute('aria-invalid')).toBe('false');
+  });
+
+  test('a select in a fieldset that becomes disabled stops showing its error', () => {
+    const form = mountForm(
+      `<fieldset><neu-select label="Plan" required>${THREE}</neu-select></fieldset>`,
+    );
+    const el = quiet(form.querySelector('neu-select') as NeuSelect);
+    el.reportValidity();
+    expect(combobox(el).getAttribute('aria-invalid')).toBe('true');
+    form.querySelector('fieldset')!.disabled = true;
+    expect(el.matches(':state(user-invalid)')).toBe(false);
+    expect(combobox(el).getAttribute('aria-invalid')).toBe('false');
+  });
+});
