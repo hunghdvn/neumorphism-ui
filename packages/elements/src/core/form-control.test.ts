@@ -1,8 +1,9 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { implicitSubmit } from '../components/text-field/implicit-submit.js';
 import { defineComponent } from './define.js';
 import { FormControlElement } from './form-control.js';
 import { html } from './html.js';
+import { internalsOf } from '../test-utils/helpers.js';
 
 const fieldDef = defineComponent({
   tag: 'neu-probe-field',
@@ -20,6 +21,7 @@ const fieldDef = defineComponent({
 class NeuProbeField extends FormControlElement {
   static override def = fieldDef;
   private current: string;
+  declare disabled: boolean;
   disabledSeen = false;
 
   constructor() {
@@ -53,15 +55,12 @@ class NeuProbeField extends FormControlElement {
     return this.current === '' ? null : this.current;
   }
   protected validate(): void {
-    if (this.props.required === true && this.current === '') {
-      this.internals.setValidity(
-        { valueMissing: true },
-        'Required',
-        this.ref('anchor') ?? undefined,
-      );
-    } else {
-      this.internals.setValidity({});
-    }
+    const missing = this.props.required === true && this.current === '';
+    this.setValidity(
+      missing ? { valueMissing: true } : {},
+      missing ? 'Required' : undefined,
+      this.ref('anchor') ?? undefined,
+    );
   }
   protected resetToDefault(): void {
     this.current = String(this.props.value);
@@ -280,4 +279,129 @@ test('an IME-commit Enter (keyCode 229, isComposing false) is no submit attempt'
   form.querySelector('input')!.dispatchEvent(imeEnter());
   form.requestSubmit();
   expect(field.matches(':state(user-invalid)')).toBe(false);
+});
+
+describe('custom validity and the invalid state', () => {
+  /** A field whose `invalid` events are cancelled, so reportValidity() opens no popup. */
+  function quietField(form: HTMLFormElement, selector = 'neu-probe-field'): NeuProbeField {
+    const field = form.querySelector(selector) as NeuProbeField;
+    field.addEventListener('invalid', (event) => event.preventDefault());
+    return field;
+  }
+
+  test('setCustomValidity makes the control invalid with that message, and "" clears it', () => {
+    const field = quietField(mountForm('<neu-probe-field name="a" value="1"></neu-probe-field>'));
+    field.setCustomValidity('Taken');
+    expect(field.validity.customError).toBe(true);
+    expect(field.validity.valid).toBe(false);
+    expect(field.validationMessage).toBe('Taken');
+    expect(field.checkValidity()).toBe(false);
+    field.setCustomValidity('');
+    expect(field.validity.valid).toBe(true);
+    expect(field.validity.customError).toBe(false);
+    expect(field.validationMessage).toBe('');
+  });
+
+  test('a custom error keeps the other flags and wins the message', () => {
+    const field = quietField(mountForm('<neu-probe-field name="a" required></neu-probe-field>'));
+    field.setCustomValidity('Taken');
+    expect(field.validity.valueMissing).toBe(true);
+    expect(field.validity.customError).toBe(true);
+    expect(field.validationMessage).toBe('Taken');
+  });
+
+  test('a custom error survives value changes, form reset and reconnecting', () => {
+    const form = mountForm('<neu-probe-field name="a" value="1"></neu-probe-field>');
+    const field = quietField(form);
+    field.setCustomValidity('Taken');
+    field.value = 'x';
+    expect(field.validity.customError).toBe(true);
+    form.reset();
+    expect(field.validity.customError).toBe(true);
+    field.remove();
+    form.append(field);
+    expect(field.validity.customError).toBe(true);
+    expect(field.validationMessage).toBe('Taken');
+  });
+
+  test('the argument goes through String()', () => {
+    const field = quietField(mountForm('<neu-probe-field name="a"></neu-probe-field>'));
+    field.setCustomValidity(42 as unknown as string);
+    expect(field.validationMessage).toBe('42');
+  });
+
+  test('a custom error shows only once user-invalid is allowed', () => {
+    const form = mountForm(
+      '<neu-probe-field name="a" value="1"></neu-probe-field><neu-probe-field name="b" value="1"></neu-probe-field>',
+    );
+    const first = quietField(form, '[name="a"]');
+    const second = quietField(form, '[name="b"]');
+    first.setCustomValidity('Taken');
+    expect(first.matches(':state(user-invalid)')).toBe(false);
+    expect(first.reportValidity()).toBe(false);
+    expect(first.matches(':state(user-invalid)')).toBe(true);
+    second.edit('x');
+    second.setCustomValidity('Taken');
+    expect(second.matches(':state(user-invalid)')).toBe(true);
+  });
+
+  test('a failed submit with a custom error is blocked and reveals it', () => {
+    const form = mountForm(
+      '<neu-probe-field name="a" value="1"></neu-probe-field><button>Go</button>',
+    );
+    suppressValidationPopup(form);
+    const field = form.querySelector('neu-probe-field') as NeuProbeField;
+    let submits = 0;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submits++;
+    });
+    field.setCustomValidity('Taken');
+    form.querySelector('button')!.click();
+    expect(submits).toBe(0);
+    expect(field.matches(':state(user-invalid)')).toBe(true);
+  });
+
+  test('aria-invalid follows user-invalid, not validity', () => {
+    const field = quietField(mountForm('<neu-probe-field name="a" required></neu-probe-field>'));
+    expect(field.validity.valid).toBe(false);
+    expect(internalsOf(field).ariaInvalid).toBe('false');
+    field.reportValidity();
+    expect(internalsOf(field).ariaInvalid).toBe('true');
+    field.value = 'x';
+    expect(internalsOf(field).ariaInvalid).toBe('false');
+  });
+
+  test('form reset clears the shown error but keeps the custom error', () => {
+    const form = mountForm('<neu-probe-field name="a" value="1"></neu-probe-field>');
+    const field = quietField(form);
+    field.setCustomValidity('Taken');
+    field.reportValidity();
+    expect(internalsOf(field).ariaInvalid).toBe('true');
+    form.reset();
+    expect(field.matches(':state(user-invalid)')).toBe(false);
+    expect(internalsOf(field).ariaInvalid).toBe('false');
+    expect(field.validity.customError).toBe(true);
+  });
+
+  test('a disabled control is never shown invalid', () => {
+    const field = quietField(mountForm('<neu-probe-field name="a" required></neu-probe-field>'));
+    field.reportValidity();
+    expect(field.matches(':state(user-invalid)')).toBe(true);
+    field.disabled = true;
+    expect(field.matches(':state(user-invalid)')).toBe(false);
+    expect(internalsOf(field).ariaInvalid).toBe('false');
+  });
+
+  test('a control in a fieldset that becomes disabled is never shown invalid', () => {
+    const form = mountForm(
+      '<fieldset><neu-probe-field name="a" required></neu-probe-field></fieldset>',
+    );
+    const field = quietField(form);
+    field.reportValidity();
+    expect(internalsOf(field).ariaInvalid).toBe('true');
+    form.querySelector('fieldset')!.disabled = true;
+    expect(field.matches(':state(user-invalid)')).toBe(false);
+    expect(internalsOf(field).ariaInvalid).toBe('false');
+  });
 });
