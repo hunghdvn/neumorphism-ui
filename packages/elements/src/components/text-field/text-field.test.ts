@@ -582,3 +582,76 @@ test('an IME-commit Enter (keyCode 229, isComposing false) does not submit', asy
   await tick();
   expect(submitted).toBe(0);
 });
+
+describe('custom validity', () => {
+  /** Cancels `invalid` on the field so reportValidity() opens no popup. */
+  function quiet<T extends Element>(el: T): T {
+    el.addEventListener('invalid', (event) => event.preventDefault());
+    return el;
+  }
+  const errorTextOf = (el: NeuTextField) =>
+    el.shadowRoot!.querySelector('[data-ref="error-text"]')!.textContent;
+
+  test('the inner input carries aria-invalid, false until the error shows', () => {
+    const el = quiet(mount<NeuTextField>('<neu-text-field label="L" required></neu-text-field>'));
+    expect(inputOf(el).getAttribute('aria-invalid')).toBe('false');
+    expect(renderDSD('neu-text-field', { label: 'L', required: '' })).toContain(
+      'aria-invalid="false"',
+    );
+    el.reportValidity();
+    expect(inputOf(el).getAttribute('aria-invalid')).toBe('true');
+    el.value = 'x';
+    expect(inputOf(el).getAttribute('aria-invalid')).toBe('false');
+  });
+
+  test("the error text prefers the custom message, then error-text, then the browser's", () => {
+    const el = quiet(
+      mount<NeuTextField>(
+        '<neu-text-field label="L" required error-text="Fill this in"></neu-text-field>',
+      ),
+    );
+    el.reportValidity();
+    expect(errorTextOf(el)).toBe('Fill this in');
+    el.setCustomValidity('Taken');
+    expect(errorTextOf(el)).toBe('Taken');
+    el.setCustomValidity('');
+    expect(errorTextOf(el)).toBe('Fill this in');
+    el.removeAttribute('error-text');
+    expect(errorTextOf(el)).toBe(inputOf(el).validationMessage);
+    expect(errorTextOf(el)).not.toBe('');
+  });
+
+  test('a custom error on a readonly field neither blocks the form nor shows; removing readonly applies it', () => {
+    const form = mountForm('<neu-text-field name="a" label="L" readonly></neu-text-field>');
+    const el = quiet(form.querySelector('neu-text-field') as NeuTextField);
+    el.setCustomValidity('Taken');
+    expect(el.validity.valid).toBe(true);
+    expect(form.checkValidity()).toBe(true);
+    el.readOnly = false;
+    expect(el.validity.customError).toBe(true);
+    expect(el.validationMessage).toBe('Taken');
+  });
+
+  test('a custom error set before the element is connected applies once it is', () => {
+    const el = quiet(document.createElement('neu-text-field') as NeuTextField);
+    el.setCustomValidity('Taken');
+    document.body.append(el);
+    expect(el.validity.customError).toBe(true);
+    expect(el.validationMessage).toBe('Taken');
+    expect(inputOf(el).getAttribute('aria-invalid')).toBe('false');
+    el.reportValidity();
+    expect(inputOf(el).getAttribute('aria-invalid')).toBe('true');
+  });
+
+  test('a field inside a fieldset that becomes disabled stops showing its error', () => {
+    const form = mountForm(
+      '<fieldset><neu-text-field name="a" label="L" required></neu-text-field></fieldset>',
+    );
+    const el = quiet(form.querySelector('neu-text-field') as NeuTextField);
+    el.reportValidity();
+    expect(inputOf(el).getAttribute('aria-invalid')).toBe('true');
+    form.querySelector('fieldset')!.disabled = true;
+    expect(el.matches(':state(user-invalid)')).toBe(false);
+    expect(inputOf(el).getAttribute('aria-invalid')).toBe('false');
+  });
+});

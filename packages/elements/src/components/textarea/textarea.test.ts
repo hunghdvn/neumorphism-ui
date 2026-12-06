@@ -356,3 +356,14 @@ describe('neu-textarea', () => {
     expect(await axeViolations(el.parentElement!)).toEqual([]);
   });
 });
+
+test('aria-invalid follows user-invalid on the inner control', () => {
+  const el = mount<NeuTextarea>('<neu-textarea label="L" required></neu-textarea>');
+  el.addEventListener('invalid', (event) => event.preventDefault());
+  expect(areaOf(el).getAttribute('aria-invalid')).toBe('false');
+  expect(renderDSD('neu-textarea', { label: 'L' })).toContain('aria-invalid="false"');
+  el.reportValidity();
+  expect(areaOf(el).getAttribute('aria-invalid')).toBe('true');
+  el.value = 'x';
+  expect(areaOf(el).getAttribute('aria-invalid')).toBe('false');
+});
