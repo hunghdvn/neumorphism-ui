@@ -80,6 +80,44 @@ describe('buildReactWrapper', () => {
     expect(text.members.find((m) => m.name === 'defaultValue').type).toEqual({ text: 'string' });
   });
 
+  test('members and methods reach the manifest but not the React wrapper', () => {
+    const members = buildManifest([textFieldDef], componentDocs).modules[0].declarations[0].members;
+    expect(members).toContainEqual(
+      expect.objectContaining({
+        kind: 'method',
+        name: 'setCustomValidity',
+        parameters: [expect.objectContaining({ name: 'message', type: { text: 'string' } })],
+        return: { type: { text: 'void' } },
+      }),
+    );
+    expect(members).toContainEqual(
+      expect.objectContaining({
+        kind: 'field',
+        name: 'validity',
+        type: { text: 'ValidityState' },
+        readonly: true,
+      }),
+    );
+    const optional = members
+      .find((m) => m.name === 'setSelectionRange')
+      .parameters.find((p) => p.name === 'direction');
+    expect(optional.optional).toBe(true);
+    expect(members.find((m) => m.name === 'focus').parameters[0].optional).toBe(true);
+    const wrapper = buildReactWrapper(textFieldDef, docsOf(textFieldDef));
+    expect(wrapper).not.toContain('setCustomValidity');
+    expect(wrapper).not.toContain('validity?:');
+    const numberField = definitions.get('neu-number-field');
+    const valueAsNumber = buildManifest(
+      [numberField],
+      componentDocs,
+    ).modules[0].declarations[0].members.find((m) => m.name === 'valueAsNumber');
+    expect(valueAsNumber).toEqual(
+      expect.objectContaining({ kind: 'field', type: { text: 'number' } }),
+    );
+    expect('readonly' in valueAsNumber).toBe(false);
+    expect(buildReactWrapper(numberField, docsOf(numberField))).not.toContain('valueAsNumber');
+  });
+
   test('the manifest reflects every prop except the live value and opt-outs', () => {
     const members = (def) => buildManifest([def], componentDocs).modules[0].declarations[0].members;
     const field = (def, name) => members(def).find((m) => m.name === name);

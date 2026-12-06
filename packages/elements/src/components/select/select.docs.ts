@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const selectDocs: ComponentDocs = {
@@ -68,4 +69,6 @@ export const selectDocs: ComponentDocs = {
         'When open: moves to the matching option; characters typed within 500 ms add up.',
     },
   ],
+  members: [...formControlMembers],
+  methods: [...formControlMethods],
 };

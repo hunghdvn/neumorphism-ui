@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods, textControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const textareaDocs: ComponentDocs = {
@@ -44,4 +45,6 @@ export const textareaDocs: ComponentDocs = {
   ],
   cssProperties: themeCssProperties,
   keyboard: [],
+  members: [...formControlMembers],
+  methods: [...formControlMethods, ...textControlMethods],
 };

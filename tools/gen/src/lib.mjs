@@ -81,6 +81,29 @@ export function buildManifest(defs, docs) {
           description: descriptions[name],
         });
       }
+      for (const member of tagDocs.members ?? []) {
+        members.push({
+          kind: 'field',
+          name: member.name,
+          type: { text: member.type },
+          ...(member.readonly ? { readonly: true } : {}),
+          description: member.description,
+        });
+      }
+      for (const method of tagDocs.methods ?? []) {
+        members.push({
+          kind: 'method',
+          name: method.name,
+          parameters: method.parameters.map((parameter) => ({
+            name: parameter.name,
+            type: { text: parameter.type },
+            ...(parameter.optional ? { optional: true } : {}),
+            ...(parameter.description ? { description: parameter.description } : {}),
+          })),
+          return: { type: { text: method.return } },
+          description: method.description,
+        });
+      }
       return {
         kind: 'javascript-module',
         path,

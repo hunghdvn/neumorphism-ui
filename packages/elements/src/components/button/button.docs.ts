@@ -28,4 +28,12 @@ export const buttonDocs: ComponentDocs = {
     { name: 'Enter', description: 'Activates the button on keydown.' },
     { name: 'Space', description: 'Activates the button on keyup, like a native button.' },
   ],
+  members: [
+    {
+      name: 'form',
+      type: 'HTMLFormElement | null',
+      readonly: true,
+      description: 'The form the button submits or resets, or null.',
+    },
+  ],
 };

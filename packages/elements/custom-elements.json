@@ -413,6 +413,15 @@
               "attribute": "type",
               "reflects": true,
               "description": "What the button does inside a form; defaults to \"button\", which does nothing."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the button submits or resets, or null."
             }
           ],
           "events": [
@@ -772,6 +781,83 @@
               "attribute": "checked",
               "reflects": true,
               "description": "Whether the checkbox starts checked, which a form reset restores; set by the checked attribute."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
             }
           ],
           "events": [
@@ -1218,6 +1304,15 @@
               "attribute": "type",
               "reflects": true,
               "description": "What the button does inside a form; defaults to \"button\", which does nothing."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the button submits or resets, or null."
             }
           ],
           "events": [
@@ -1377,7 +1472,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; does not itself make the field invalid."
+              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the field invalid."
             },
             {
               "name": "required",
@@ -1529,7 +1624,7 @@
               "default": "''",
               "attribute": "error-text",
               "reflects": true,
-              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; does not itself make the field invalid."
+              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the field invalid."
             },
             {
               "kind": "field",
@@ -1606,6 +1701,152 @@
               "attribute": "value",
               "reflects": true,
               "description": "The value the field starts with, which a form reset restores; set by the value attribute."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "field",
+              "name": "valueAsNumber",
+              "type": {
+                "text": "number"
+              },
+              "description": "The value as a number, or NaN when the field is empty; setting it sets the value."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "FocusOptions"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Focuses the inner input without selecting its text; the caret stays where it was."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects all text in the inner input."
+            },
+            {
+              "kind": "method",
+              "name": "setSelectionRange",
+              "parameters": [
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "type": {
+                    "text": "'forward' | 'backward' | 'none'"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets the text selection in the inner input."
             }
           ],
           "events": [
@@ -1759,6 +2000,15 @@
               "attribute": "disabled",
               "reflects": true,
               "description": "Keeps the option visible but not selectable."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The text the option shows, read from its content."
             }
           ],
           "events": [],
@@ -1843,6 +2093,15 @@
               "attribute": "disabled",
               "reflects": true,
               "description": "Prevents this radio from being selected or focused by arrow keys."
+            },
+            {
+              "kind": "field",
+              "name": "checked",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether this radio is the selected one of its group; the group sets it."
             }
           ],
           "events": [],
@@ -2052,6 +2311,83 @@
               "attribute": "value",
               "reflects": true,
               "description": "The value selected at the start, which a form reset restores; set by the value attribute."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
             }
           ],
           "events": [
@@ -2196,7 +2532,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Shown in place of the browser's validation message once the select is invalid after user interaction; does not itself make the select invalid."
+              "description": "Shown in place of the browser's validation message once the select is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the select invalid."
             },
             {
               "name": "required",
@@ -2288,7 +2624,7 @@
               "default": "''",
               "attribute": "error-text",
               "reflects": true,
-              "description": "Shown in place of the browser's validation message once the select is invalid after user interaction; does not itself make the select invalid."
+              "description": "Shown in place of the browser's validation message once the select is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the select invalid."
             },
             {
               "kind": "field",
@@ -2332,6 +2668,83 @@
               "attribute": "value",
               "reflects": true,
               "description": "The value chosen at the start, which a form reset restores; set by the value attribute."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
             }
           ],
           "events": [
@@ -2618,6 +3031,83 @@
                 "text": "(value: number) => string"
               },
               "description": "Function that turns the value into the text a screen reader announces."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
             }
           ],
           "events": [
@@ -3100,6 +3590,83 @@
               "attribute": "checked",
               "reflects": true,
               "description": "Whether the switch starts on, which a form reset restores; set by the checked attribute."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
             }
           ],
           "events": [
@@ -3257,7 +3824,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; does not itself make the field invalid."
+              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the field invalid."
             },
             {
               "name": "required",
@@ -3423,7 +3990,7 @@
               "default": "''",
               "attribute": "error-text",
               "reflects": true,
-              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; does not itself make the field invalid."
+              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the field invalid."
             },
             {
               "kind": "field",
@@ -3544,6 +4111,144 @@
               "attribute": "value",
               "reflects": true,
               "description": "The text the field starts with, which a form reset restores; set by the value attribute."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "FocusOptions"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Focuses the inner input without selecting its text; the caret stays where it was."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects all text in the inner input."
+            },
+            {
+              "kind": "method",
+              "name": "setSelectionRange",
+              "parameters": [
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "type": {
+                    "text": "'forward' | 'backward' | 'none'"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets the text selection in the inner input."
             }
           ],
           "events": [
@@ -3716,7 +4421,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; does not itself make the field invalid."
+              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the field invalid."
             },
             {
               "name": "required",
@@ -3871,7 +4576,7 @@
               "default": "''",
               "attribute": "error-text",
               "reflects": true,
-              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; does not itself make the field invalid."
+              "description": "Shown in place of the browser's validation message once the field is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the field invalid."
             },
             {
               "kind": "field",
@@ -3992,6 +4697,144 @@
               "attribute": "value",
               "reflects": true,
               "description": "The text the field starts with, which a form reset restores; set by the value attribute."
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "description": "The form the control belongs to, or null."
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "description": "The validity state of the control."
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "description": "The message for the current error, or \"\" when the control is valid."
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "description": "Whether the control takes part in constraint validation; false while it is disabled."
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Returns whether the control is valid; when it is not, fires invalid without showing the error."
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Like checkValidity(); when the control is invalid, also shows the error."
+            },
+            {
+              "kind": "method",
+              "name": "setCustomValidity",
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  },
+                  "description": "The error message; \"\" clears the custom error."
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets a custom error message; a non-empty message makes the control invalid until it is cleared with \"\". The error shows once the control may show errors (after interaction, a submit attempt or reportValidity())."
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "FocusOptions"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Focuses the inner input without selecting its text; the caret stays where it was."
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects all text in the inner input."
+            },
+            {
+              "kind": "method",
+              "name": "setSelectionRange",
+              "parameters": [
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "type": {
+                    "text": "'forward' | 'backward' | 'none'"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sets the text selection in the inner input."
             }
           ],
           "events": [

@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods, textControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const numberFieldDocs: ComponentDocs = {
@@ -47,4 +48,14 @@ export const numberFieldDocs: ComponentDocs = {
     { name: 'PageUp / PageDown', description: 'Steps the value up or down by ten times step.' },
     { name: 'Home / End', description: 'Sets the value to min or max, when set.' },
   ],
+  members: [
+    ...formControlMembers,
+    {
+      name: 'valueAsNumber',
+      type: 'number',
+      description:
+        'The value as a number, or NaN when the field is empty; setting it sets the value.',
+    },
+  ],
+  methods: [...formControlMethods, ...textControlMethods],
 };
