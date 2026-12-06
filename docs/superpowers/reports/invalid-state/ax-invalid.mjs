@@ -65,7 +65,40 @@ if (mode === 'probe') {
     rows.push([id, expected, await invalidOf(target)]);
   }
 } else {
-  // Filled in by the components pass (plan Task 9).
+  // The element users focus: the inner control, the combobox, or the host itself.
+  const focusNode = {
+    'text-field': "shadowRoot.querySelector('input')",
+    textarea: "shadowRoot.querySelector('textarea')",
+    'number-field': "shadowRoot.querySelector('input')",
+    select: 'shadowRoot.querySelector(\'[data-ref="combobox"]\')',
+    checkbox: null,
+    switch: null,
+    'radio-group': null,
+    slider: null,
+  };
+  const read = async (moment) => {
+    for (const [id, node] of Object.entries(focusNode)) {
+      const el = `document.getElementById(${JSON.stringify(id)})`;
+      const expected = moment === 'after submit' ? 'true' : 'false';
+      rows.push([`${id}, ${moment}`, expected, await invalidOf(node ? `${el}.${node}` : el)]);
+    }
+  };
+  await read('at load');
+  await page.click('button[type="submit"]');
+  await read('after submit');
+  // Put each control right, as a user or the page's script would.
+  await page.evaluate(() => {
+    const $ = (id) => document.getElementById(id);
+    $('text-field').value = 'a@b.co';
+    $('textarea').value = 'Hello';
+    $('number-field').value = '3';
+    $('select').value = 'b';
+    $('checkbox').checked = true;
+    $('switch').setCustomValidity('');
+    $('radio-group').value = 'm';
+    $('slider').setCustomValidity('');
+  });
+  await read('after fix');
 }
 
 const width = Math.max(...rows.map((r) => r[0].length), 4);

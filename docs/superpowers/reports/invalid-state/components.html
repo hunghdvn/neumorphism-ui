@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invalid state: form controls</title>
+    <link rel="stylesheet" href="/neu.css" />
+    <script type="module" src="/neu.min.js"></script>
+  </head>
+  <body>
+    <!--
+      Each control is invalid at load: required and empty, or (switch, slider) with a custom error.
+      ax-invalid.mjs reads the invalid state on the element users focus, at load, after a click on
+      the submit button, and after the value is fixed.
+    -->
+    <form id="form">
+      <neu-text-field id="text-field" label="Email" name="email" required></neu-text-field>
+      <neu-textarea id="textarea" label="Notes" name="notes" required></neu-textarea>
+      <neu-number-field id="number-field" label="Seats" name="seats" required></neu-number-field>
+      <neu-select id="select" label="Plan" name="plan" required>
+        <neu-option value="a">Basic</neu-option>
+        <neu-option value="b">Pro</neu-option>
+      </neu-select>
+      <neu-checkbox id="checkbox" name="terms" required>I agree</neu-checkbox>
+      <neu-switch id="switch" name="updates">Email me updates</neu-switch>
+      <neu-radio-group id="radio-group" label="Billing" name="billing" required>
+        <neu-radio value="m">Monthly</neu-radio>
+        <neu-radio value="y">Yearly</neu-radio>
+      </neu-radio-group>
+      <neu-slider id="slider" label="Budget" name="budget" value="10"></neu-slider>
+      <button type="submit">Send</button>
+    </form>
+    <script type="module">
+      const tags = ['neu-text-field', 'neu-select', 'neu-radio-group', 'neu-slider', 'neu-switch'];
+      await Promise.all(tags.map((tag) => customElements.whenDefined(tag)));
+      const form = document.getElementById('form');
+      // No browser popup on the failed submit.
+      form.addEventListener('invalid', (event) => event.preventDefault(), { capture: true });
+      form.addEventListener('submit', (event) => event.preventDefault());
+      document.getElementById('switch').setCustomValidity('Turn this on to continue.');
+      document.getElementById('slider').setCustomValidity('Pick at least 40.');
+      window.__ready = true;
+    </script>
+  </body>
+</html>
