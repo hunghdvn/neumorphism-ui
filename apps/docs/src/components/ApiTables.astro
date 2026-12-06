@@ -15,9 +15,13 @@ interface Attribute extends Named {
   default: string;
 }
 interface Member extends Named {
-  type: { text: string };
+  kind: 'field' | 'method';
+  type?: { text: string };
   attribute?: string;
   reflects?: boolean;
+  readonly?: boolean;
+  parameters?: { name: string; type: { text: string }; optional?: boolean }[];
+  return?: { type: { text: string } };
 }
 interface Declaration {
   tagName?: string;
@@ -38,7 +42,10 @@ if (!declaration) throw new Error(`No manifest entry for <${tag}>`);
 
 const attributes = declaration.attributes ?? [];
 const members = declaration.members ?? [];
-const properties = members.filter((member) => member.attribute === undefined);
+const properties = members.filter(
+  (member) => member.kind === 'field' && member.attribute === undefined,
+);
+const methods = members.filter((member) => member.kind === 'method');
 const reflects = (attribute: string) =>
   members.find((member) => member.attribute === attribute)?.reflects === true;
 
@@ -99,6 +106,7 @@ const lists: { id: string; title: string; entries: Named[] }[] = [
         <tr>
           <th>Property</th>
           <th>Type</th>
+          <th>Read-only</th>
           <th>Description</th>
         </tr>
       </thead>
@@ -109,9 +117,40 @@ const lists: { id: string; title: string; entries: Named[] }[] = [
               <code>{property.name}</code>
             </td>
             <td>
-              <code>{property.type.text}</code>
+              <code>{property.type?.text}</code>
             </td>
+            <td>{property.readonly === true ? 'yes' : 'no'}</td>
             <td>{property.description}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </>
+)}
+{methods.length > 0 && (
+  <>
+    <h3>Methods</h3>
+    <table data-table="methods">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {methods.map((method) => (
+          <tr>
+            <td>
+              <code>
+                {`${method.name}(${(method.parameters ?? [])
+                  .map(
+                    (parameter) =>
+                      `${parameter.name}${parameter.optional ? '?' : ''}: ${parameter.type.text}`,
+                  )
+                  .join(', ')}): ${method.return?.type.text}`}
+              </code>
+            </td>
+            <td>{method.description}</td>
           </tr>
         ))}
       </tbody>
