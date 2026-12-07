@@ -126,8 +126,8 @@ Use `<neu-select label="Fruit" name="fruit" required>` with no value, inside a `
 - [ ] Submit the form with `required` and no value, then Tab back to the select. Record what is
       announced.
 
-Note: no component sets `aria-invalid` in 1.0, so "invalid entry" is not expected; whether to set it
-is to be decided later.
+From 1.1 the combobox carries `aria-invalid` while the error is shown: expect no "invalid" on the
+first Tab, "invalid" (with the validation message) after the failed submit, and none after choosing.
 
 ### 1.8 Label from the slot
 
@@ -186,10 +186,30 @@ no `label` attribute.
 
 - [ ] `required` group, nothing checked, Tab in. Expect: "Size, radio group, required".
 - [ ] Submit the form with nothing checked. Record what is announced on focus (the validation
-      message, and whether any "invalid" wording is spoken). `aria-invalid` is not set in 1.0.
+      message, and whether any "invalid" wording is spoken). From 1.1 the group is invalid only after
+      the failed submit, so the first Tab in must not say "invalid".
 - [ ] Check a radio. Record what is announced now.
 
-## 3. Result
+## 3. Invalid state of every form control (1.1)
+
+From 1.1 every form control is exposed as invalid exactly while its error is shown
+(`:state(user-invalid)`), on the element that has focus. Chromium's accessibility tree was checked
+by script (`docs/superpowers/reports/2026-12-06-invalid-state-pass.md`); this section checks what
+readers actually say. Use the form in `docs/superpowers/reports/invalid-state/components.html`
+(text field, textarea, number field, select, checkbox and radio group are required and empty; the
+switch and the slider get a custom error from the page's script).
+
+- [ ] Tab through every control before submitting. Expect: no "invalid" on any of them, not even the
+      required empty ones.
+- [ ] Press Enter on Send. Focus moves to the first invalid control. Tab through all eight. Expect:
+      each says "invalid" (or "invalid entry"), and the text controls and the select also read their
+      error text.
+- [ ] Fix each control (type a value, choose, check; for the switch and the slider run
+      `setCustomValidity('')` in the console), then Tab through again. Expect: no "invalid".
+- [ ] Slider: with its custom error, press an arrow key, then Tab away and back. Expect: "invalid",
+      and a red ring around the track on screen.
+
+## 4. Result
 
 For each run (A, B, C) record:
 
@@ -208,6 +228,7 @@ For each run (A, B, C) record:
 | 2.3 Disabled radio | | | |
 | 2.4 Group name | | | |
 | 2.5 Required and invalid | | | |
+| 3. Invalid state (1.1) | | | |
 
 A failed row is a bug against the component only when the same key sequence is announced correctly
 by the equivalent native control (`<select>`, `<input type="radio">`) on the same reader and browser.

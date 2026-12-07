@@ -409,3 +409,14 @@ test('an IME-commit Enter (keyCode 229, isComposing false) does not submit', asy
   await tick();
   expect(submitted).toBe(0);
 });
+
+test('aria-invalid follows user-invalid on the inner control', () => {
+  const el = mount<NeuNumberField>('<neu-number-field label="L" required></neu-number-field>');
+  el.addEventListener('invalid', (event) => event.preventDefault());
+  expect(inputOf(el).getAttribute('aria-invalid')).toBe('false');
+  expect(renderDSD('neu-number-field', { label: 'L' })).toContain('aria-invalid="false"');
+  el.reportValidity();
+  expect(inputOf(el).getAttribute('aria-invalid')).toBe('true');
+  el.value = '3';
+  expect(inputOf(el).getAttribute('aria-invalid')).toBe('false');
+});

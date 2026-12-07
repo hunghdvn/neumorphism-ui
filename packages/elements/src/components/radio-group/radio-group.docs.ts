@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const radioGroupDocs: ComponentDocs = {
@@ -40,4 +41,6 @@ export const radioGroupDocs: ComponentDocs = {
     },
     { name: 'Space', description: 'Selects the focused radio.' },
   ],
+  members: [...formControlMembers],
+  methods: [...formControlMethods],
 };

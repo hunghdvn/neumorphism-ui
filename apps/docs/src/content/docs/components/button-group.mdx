@@ -10,6 +10,10 @@ import { componentDocs } from '@neumorphism-ui/elements/docs.js';
 
 {componentDocs.get('neu-button-group')?.summary}
 
+Only direct children join the group. A button nested deeper, inside some other element, looks like a
+standalone button. To give a grouped button a hint on hover, put `title` on the button itself
+rather than wrapping it.
+
 ## Horizontal orientation
 
 The default layout places buttons side by side horizontally.

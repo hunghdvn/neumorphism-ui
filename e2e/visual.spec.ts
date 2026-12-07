@@ -32,6 +32,16 @@ test.beforeEach(async ({ page }) => {
     await page.keyboard.type('x');
     await page.keyboard.press('Tab');
   }
+  // A slider has no required state: give it a custom error, then change it as a user would.
+  for (const slider of await page.locator('neu-slider[data-state="invalid"]').all()) {
+    await slider.evaluate((el) =>
+      (el as HTMLElement & { setCustomValidity(message: string): void }).setCustomValidity(
+        'Pick at least 40.',
+      ),
+    );
+    await slider.focus();
+    await page.keyboard.press('ArrowRight');
+  }
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.mouse.move(0, 0);
 });

@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods, textControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const numberFieldDocs: ComponentDocs = {
@@ -14,7 +15,7 @@ export const numberFieldDocs: ComponentDocs = {
     placeholder: 'Hint shown while the field is empty.',
     helpText: 'Guidance shown below the field; the help-text slot replaces it.',
     errorText:
-      "Shown in place of the browser's validation message once the field is invalid after user interaction; does not itself make the field invalid.",
+      "Shown in place of the browser's validation message once the field is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the field invalid.",
     required: 'Makes the form invalid while the field is empty.',
     disabled: 'Prevents interaction and leaves the field out of form submission.',
     readOnly: 'Keeps the value visible and submitted but not editable.',
@@ -47,4 +48,14 @@ export const numberFieldDocs: ComponentDocs = {
     { name: 'PageUp / PageDown', description: 'Steps the value up or down by ten times step.' },
     { name: 'Home / End', description: 'Sets the value to min or max, when set.' },
   ],
+  members: [
+    ...formControlMembers,
+    {
+      name: 'valueAsNumber',
+      type: 'number',
+      description:
+        'The value as a number, or NaN when the field is empty; setting it sets the value.',
+    },
+  ],
+  methods: [...formControlMethods, ...textControlMethods],
 };

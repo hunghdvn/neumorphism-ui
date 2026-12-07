@@ -251,4 +251,43 @@ describe('neu-button-group', () => {
     expect(out).toContain('--_neu-grp-shadow');
     expect(out).toContain('<slot></slot>');
   });
+
+  test('buttons nested inside a slotted wrapper keep their own shadow and corners', () => {
+    const solo = mount<NeuButton>('<neu-button>Solo</neu-button>');
+    const soloIcon = mount<NeuIconButton>(
+      '<neu-icon-button icon="chevron-down" label="Solo"></neu-icon-button>',
+    );
+    const group = mount<NeuButtonGroup>(
+      '<neu-button-group><neu-button>Save</neu-button><span><neu-icon-button icon="chevron-down" label="More"></neu-icon-button><div><neu-button>Save as</neu-button></div></span></neu-button-group>',
+    );
+    const direct = group.querySelector(':scope > neu-button')!;
+    const nestedIcon = group.querySelector('span neu-icon-button')!;
+    const nestedButton = group.querySelector('span div neu-button')!;
+    expect(style(nestedButton).boxShadow).toBe(style(solo).boxShadow);
+    expect(corners(nestedButton)).toEqual(corners(solo));
+    expect(style(nestedIcon).boxShadow).toBe(style(soloIcon).boxShadow);
+    expect(corners(nestedIcon)).toEqual(corners(soloIcon));
+    expect(style(direct).boxShadow).toContain(TRANSPARENT);
+    expect(corners(direct)[1]).toBe('0px');
+  });
+
+  test('an icon button nested inside a wrapper keeps its own size', () => {
+    const group = mount<NeuButtonGroup>(
+      '<neu-button-group><neu-button size="lg">Big</neu-button><span><neu-icon-button icon="plus" label="Add"></neu-icon-button></span></neu-button-group>',
+    );
+    const rect = group.querySelector('neu-icon-button')!.getBoundingClientRect();
+    expect([rect.width, rect.height]).toEqual([40, 40]);
+  });
+
+  test('a group nested in a group still merges its own children', () => {
+    const outer = mount<NeuButtonGroup>(
+      '<neu-button-group><neu-button>Left</neu-button><neu-button-group orientation="vertical"><neu-button>Up</neu-button><neu-button>Down</neu-button></neu-button-group></neu-button-group>',
+    );
+    const [up, down] = [...outer.querySelectorAll(':scope > neu-button-group > neu-button')];
+    expect(style(up!).boxShadow).toContain(TRANSPARENT);
+    expect(style(down!).boxShadow).toContain(TRANSPARENT);
+    // start-start, start-end, end-start, end-end: Up keeps its top corners, Down its bottom ones.
+    expect(corners(up!).slice(2)).toEqual(['0px', '0px']);
+    expect(corners(down!).slice(0, 2)).toEqual(['0px', '0px']);
+  });
 });

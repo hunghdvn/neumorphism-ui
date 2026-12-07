@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const selectDocs: ComponentDocs = {
@@ -11,7 +12,7 @@ export const selectDocs: ComponentDocs = {
     placeholder: 'Text shown while no option is chosen.',
     helpText: 'Guidance shown below the select; the help-text slot replaces it.',
     errorText:
-      "Shown in place of the browser's validation message once the select is invalid after user interaction; does not itself make the select invalid.",
+      "Shown in place of the browser's validation message once the select is invalid after user interaction; a message set with setCustomValidity() takes its place. Does not itself make the select invalid.",
     required: 'Makes the form invalid until an option is chosen.',
     disabled: 'Prevents interaction and leaves the select out of form submission.',
     size: 'The select size.',
@@ -68,4 +69,6 @@ export const selectDocs: ComponentDocs = {
         'When open: moves to the matching option; characters typed within 500 ms add up.',
     },
   ],
+  members: [...formControlMembers],
+  methods: [...formControlMethods],
 };

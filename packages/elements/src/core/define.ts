@@ -6,6 +6,30 @@ export interface DocEntry {
   readonly description: string;
 }
 
+/** A class-only property of the element, not settable by attribute. */
+export interface MemberDoc {
+  readonly name: string;
+  readonly type: string;
+  readonly readonly?: true;
+  readonly description: string;
+}
+
+/** One parameter of a documented method. */
+export interface ParameterDoc {
+  readonly name: string;
+  readonly type: string;
+  readonly optional?: true;
+  readonly description?: string;
+}
+
+/** A method of the element class. */
+export interface MethodDoc {
+  readonly name: string;
+  readonly parameters: readonly ParameterDoc[];
+  readonly return: string;
+  readonly description: string;
+}
+
 export interface ComponentDocs {
   readonly summary: string;
   /** One line per prop of the def, per key of def.properties, and per defaultValue/defaultChecked. */
@@ -16,6 +40,10 @@ export interface ComponentDocs {
   readonly cssProperties: readonly DocEntry[];
   /** name: the keys as spec §7 writes them; description: what they do. */
   readonly keyboard: readonly DocEntry[];
+  /** Class-only properties, set from JS and not by attribute. */
+  readonly members?: readonly MemberDoc[];
+  /** Methods of the element class. */
+  readonly methods?: readonly MethodDoc[];
 }
 
 export interface FormDef {

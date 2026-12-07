@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const checkboxDocs: ComponentDocs = {
@@ -29,4 +30,6 @@ export const checkboxDocs: ComponentDocs = {
   ],
   cssProperties: themeCssProperties,
   keyboard: [{ name: 'Space', description: 'Toggles the checkbox.' }],
+  members: [...formControlMembers],
+  methods: [...formControlMethods],
 };

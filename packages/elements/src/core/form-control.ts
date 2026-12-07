@@ -83,10 +83,15 @@ function watchSubmitAttempts(): void {
 export abstract class FormControlElement extends NeuElement {
   static formAssociated = true;
   private interacted = false;
+  /** The message set with setCustomValidity(); '' when there is none. */
+  protected customMessage = '';
 
   constructor() {
     super();
     watchSubmitAttempts();
+    // Not invalid to assistive technology until the error shows, whatever the engine infers.
+    // Runs before subclass fields exist: overrides may only use what NeuElement set up (ref()).
+    this.exposeInvalid(false);
     // A failed submit attempt fires `invalid`; so does form.checkValidity(), which must stay silent.
     this.addEventListener('invalid', () => {
       const form = this.internals.form;
@@ -115,6 +120,13 @@ export abstract class FormControlElement extends NeuElement {
     const valid = this.internals.reportValidity();
     if (!valid) this.markInteracted();
     return valid;
+  }
+
+  /** Like a native control's: a non-empty message is a custom error until it is set to ''. */
+  setCustomValidity(message: string): void {
+    this.customMessage = String(message);
+    this.validate();
+    this.syncUserInvalid();
   }
 
   formResetCallback(): void {
@@ -151,7 +163,26 @@ export abstract class FormControlElement extends NeuElement {
     this.syncUserInvalid();
   }
 
+  /** validate() reports through here, so a custom error joins the component's own flags. */
+  protected setValidity(flags: ValidityStateFlags, message?: string, anchor?: HTMLElement): void {
+    const custom = this.customMessage;
+    this.internals.setValidity(
+      custom ? { ...flags, customError: true } : flags,
+      custom || message,
+      anchor,
+    );
+  }
+
+  /** Marks the element users focus as invalid (or not) for assistive technology. */
+  protected exposeInvalid(on: boolean): void {
+    this.internals.ariaInvalid = on ? 'true' : 'false';
+  }
+
+  /** A control barred from validation (disabled) never shows an error, like :user-invalid. */
   private syncUserInvalid(): void {
-    this.toggleState('user-invalid', this.interacted && !this.internals.validity.valid);
+    const internals = this.internals;
+    const on = this.interacted && internals.willValidate && !internals.validity.valid;
+    this.toggleState('user-invalid', on);
+    this.exposeInvalid(on);
   }
 }

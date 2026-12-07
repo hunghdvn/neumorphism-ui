@@ -473,3 +473,31 @@ describe('neu-slider', () => {
     expect(await axeViolations(el)).toEqual([]);
   });
 });
+
+describe('custom validity', () => {
+  const trackOf = (el: Element) => el.shadowRoot!.querySelector('.track')!;
+
+  test('a custom error makes the slider invalid and draws the error ring', () => {
+    const plain = mount<NeuSlider>('<neu-slider label="Plain" value="30"></neu-slider>');
+    const el = mount<NeuSlider>('<neu-slider label="Invalid" value="30"></neu-slider>');
+    const ring = () => getComputedStyle(trackOf(el)).boxShadow;
+    el.setCustomValidity('Pick at least 40.');
+    expect(el.validity.customError).toBe(true);
+    expect(el.matches(':state(user-invalid)')).toBe(false);
+    expect(ring()).toBe(getComputedStyle(trackOf(plain)).boxShadow);
+    keydown(el, 'ArrowRight');
+    expect(el.matches(':state(user-invalid)')).toBe(true);
+    expect(internalsOf(el).ariaInvalid).toBe('true');
+    expect(ring()).not.toBe(getComputedStyle(trackOf(plain)).boxShadow);
+  });
+
+  test('disabling stops showing the error', () => {
+    const el = mount<NeuSlider>('<neu-slider label="Invalid" value="30"></neu-slider>');
+    el.setCustomValidity('Pick at least 40.');
+    keydown(el, 'ArrowRight');
+    expect(el.matches(':state(user-invalid)')).toBe(true);
+    el.disabled = true;
+    expect(el.matches(':state(user-invalid)')).toBe(false);
+    expect(internalsOf(el).ariaInvalid).toBe('false');
+  });
+});

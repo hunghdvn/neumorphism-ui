@@ -65,6 +65,23 @@ neu-text-field:state(user-invalid) {
 </form>`}
 />
 
+### Custom errors
+
+Every form control has `setCustomValidity(message)`, as on a native input: a non-empty message
+makes the control invalid with that message until it is cleared with `''`. Like any other error, it
+shows once the user has interacted with the control or tried to submit; call `reportValidity()` to
+show it at once.
+
+```js
+const email = form.querySelector('neu-text-field[name="email"]');
+email.setCustomValidity('This email is already registered.');
+email.reportValidity();
+email.addEventListener('input', () => email.setCustomValidity(''), { once: true });
+```
+
+The error text under a field shows the custom message first, then `error-text`, then the browser's
+own message. Screen readers hear "invalid" only while the error is shown.
+
 ## Implicit submission
 
 Pressing Enter inside a text field or number field submits the form, as with a native `<input>`,

@@ -54,6 +54,34 @@ test('the button page lists every attribute of the manifest', async ({ page }) =
   expect([...names].sort()).toEqual([...expected].sort());
 });
 
+test('component pages list methods and read-only properties', async ({ page }) => {
+  /** The cells of the row whose first cell is `name`, in a table of the current page. */
+  const row = async (table: string, name: string) => {
+    const rows = page.locator(`table[data-table="${table}"] tbody tr`);
+    for (const tr of await rows.all()) {
+      const cells = await tr.locator('td').allTextContents();
+      if (cells[0] === name) return cells;
+    }
+    return undefined;
+  };
+  await page.goto('components/text-field/');
+  const headers = await page.locator('table[data-table="properties"] thead th').allTextContents();
+  const readOnly = headers.indexOf('Read-only');
+  expect(readOnly).toBeGreaterThan(0);
+  expect(await row('methods', 'setCustomValidity(message: string): void')).toBeDefined();
+  expect(await row('methods', 'focus(options?: FocusOptions): void')).toBeDefined();
+  expect((await row('properties', 'validity'))?.[readOnly]).toBe('yes');
+  await page.goto('components/number-field/');
+  expect((await row('properties', 'valueAsNumber'))?.[readOnly]).toBe('no');
+  await page.goto('components/badge/');
+  await expect(page.locator('table[data-table="methods"]')).toHaveCount(0);
+});
+
+test('the forms guide explains custom errors', async ({ page }) => {
+  await page.goto('guides/forms/');
+  await expect(page.locator('h3#custom-errors')).toHaveCount(1);
+});
+
 test('code blocks are not server-rendered', async ({ page }) => {
   await page.goto('components/button/');
   const pre = page.locator('pre').first();

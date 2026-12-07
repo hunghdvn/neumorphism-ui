@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const switchDocs: ComponentDocs = {
@@ -26,4 +27,6 @@ export const switchDocs: ComponentDocs = {
   ],
   cssProperties: themeCssProperties,
   keyboard: [{ name: 'Space / Enter', description: 'Toggles the switch.' }],
+  members: [...formControlMembers],
+  methods: [...formControlMethods],
 };

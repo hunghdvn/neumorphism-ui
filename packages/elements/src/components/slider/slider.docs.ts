@@ -1,4 +1,5 @@
 import { themeCssProperties } from '../theme-docs.js';
+import { formControlMembers, formControlMethods } from '../form-docs.js';
 import type { ComponentDocs } from '../../core/define.js';
 
 export const sliderDocs: ComponentDocs = {
@@ -47,4 +48,6 @@ export const sliderDocs: ComponentDocs = {
     },
     { name: 'Home / End', description: 'Sets the value to min or max.' },
   ],
+  members: [...formControlMembers],
+  methods: [...formControlMethods],
 };

@@ -13,4 +13,12 @@ export const optionDocs: ComponentDocs = {
   parts: [],
   cssProperties: [],
   keyboard: [],
+  members: [
+    {
+      name: 'label',
+      type: 'string',
+      readonly: true,
+      description: 'The text the option shows, read from its content.',
+    },
+  ],
 };

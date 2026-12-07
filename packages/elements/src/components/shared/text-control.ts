@@ -195,16 +195,25 @@ export abstract class TextControlElement extends FormControlElement {
     const input = this.input;
     const source = input ?? this.validityProbe();
     // A disabled or readonly control still sets flags such as typeMismatch, but is barred from
-    // validation and has no message; setValidity() would throw on flags without a message.
-    if (!source.willValidate || source.validity.valid) this.internals.setValidity({});
+    // validation and has no message; setValidity() would throw on flags without a message. A
+    // custom error stays in validity, as on a native input; the host is barred too (its disabled
+    // or readonly attribute), so it never blocks the form or shows.
+    if (!source.willValidate) this.setValidity({}, undefined, input ?? undefined);
     else {
-      this.internals.setValidity(
-        copyValidity(source.validity),
+      this.setValidity(
+        source.validity.valid ? {} : copyValidity(source.validity),
         source.validationMessage,
         input ?? undefined,
       );
     }
-    setText(this.ref('error-text'), this.p.errorText || input?.validationMessage || '');
+    setText(
+      this.ref('error-text'),
+      this.customMessage || this.p.errorText || input?.validationMessage || '',
+    );
+  }
+
+  protected override exposeInvalid(on: boolean): void {
+    this.input?.setAttribute('aria-invalid', String(on));
   }
 
   protected resetToDefault(): void {

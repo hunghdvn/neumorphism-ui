@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invalid state probe</title>
+  </head>
+  <body>
+    <!--
+      Plain HTML, no library: does aria-invalid="false" (or internals.ariaInvalid = 'false') win
+      over the invalid state Chromium infers from validity? data-expect is the state we need.
+    -->
+    <form>
+      <!--
+        Measured 2026-12-06: Chromium never infers invalid for a native <input>, not at load, not
+        after :user-invalid, not after a failed submit. It does for a required <select>, from load.
+      -->
+      <input id="native-plain" data-expect="false" required aria-label="plain" />
+      <select id="select-plain" data-expect="true" required aria-label="select plain">
+        <option value="">-</option>
+        <option>x</option>
+      </select>
+      <select
+        id="select-false"
+        data-expect="false"
+        required
+        aria-invalid="false"
+        aria-label="select false"
+      >
+        <option value="">-</option>
+        <option>x</option>
+      </select>
+      <input
+        id="native-false"
+        data-expect="false"
+        required
+        aria-invalid="false"
+        aria-label="false"
+      />
+      <x-host id="shadow-false" data-expect="false" data-target="shadow"></x-host>
+      <x-face id="face-plain" data-expect="true" data-role="radiogroup"></x-face>
+      <x-face
+        id="face-false"
+        data-expect="false"
+        data-role="radiogroup"
+        data-aria-invalid="false"
+      ></x-face>
+      <x-face
+        id="face-checkbox-false"
+        data-expect="false"
+        data-role="checkbox"
+        data-aria-invalid="false"
+      ></x-face>
+      <div
+        id="combobox-true"
+        data-expect="true"
+        role="combobox"
+        tabindex="0"
+        aria-label="combobox"
+        aria-invalid="true"
+      ></div>
+    </form>
+    <script>
+      customElements.define(
+        'x-host',
+        class extends HTMLElement {
+          connectedCallback() {
+            if (this.shadowRoot) return;
+            this.attachShadow({ mode: 'open' }).innerHTML =
+              '<input required aria-invalid="false" aria-label="shadow">';
+          }
+        },
+      );
+      customElements.define(
+        'x-face',
+        class extends HTMLElement {
+          static formAssociated = true;
+          connectedCallback() {
+            if (this.internals) return;
+            this.internals = this.attachInternals();
+            this.internals.role = this.dataset.role;
+            this.internals.ariaLabel = this.id;
+            this.internals.setValidity({ valueMissing: true }, 'Pick one');
+            if (this.dataset.ariaInvalid) this.internals.ariaInvalid = this.dataset.ariaInvalid;
+          }
+        },
+      );
+      window.__ready = true;
+    </script>
+  </body>
+</html>

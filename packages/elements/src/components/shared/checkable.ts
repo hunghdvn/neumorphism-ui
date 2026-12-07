@@ -102,7 +102,8 @@ export abstract class CheckableElement extends FormControlElement {
   protected override update(changed: ReadonlySet<string>): void {
     if (changed.has('disabled')) this.syncDisabledState();
     if (changed.has('checked')) this.setCurrent(this.current);
-    else if (changed.has('required') || changed.has('value')) this.commit();
+    else if (changed.has('required') || changed.has('value') || changed.has('disabled'))
+      this.commit();
   }
 
   protected formValue(): string | null {
@@ -112,15 +113,14 @@ export abstract class CheckableElement extends FormControlElement {
     return this.current ? 'checked' : 'unchecked';
   }
   protected validate(): void {
-    if (this.props.required === true && !this.current) {
-      this.internals.setValidity(
-        { valueMissing: true },
-        requiredMessage('checkbox', 'Please check this box if you want to proceed.'),
-        this.ref(this.anchor) ?? undefined,
-      );
-    } else {
-      this.internals.setValidity({});
-    }
+    const missing = this.props.required === true && !this.current;
+    this.setValidity(
+      missing ? { valueMissing: true } : {},
+      missing
+        ? requiredMessage('checkbox', 'Please check this box if you want to proceed.')
+        : undefined,
+      this.ref(this.anchor) ?? undefined,
+    );
   }
   protected resetToDefault(): void {
     this.dirty = false;

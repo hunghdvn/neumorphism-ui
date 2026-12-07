@@ -18,4 +18,12 @@ export const radioDocs: ComponentDocs = {
   ],
   cssProperties: themeCssProperties,
   keyboard: [],
+  members: [
+    {
+      name: 'checked',
+      type: 'boolean',
+      readonly: true,
+      description: 'Whether this radio is the selected one of its group; the group sets it.',
+    },
+  ],
 };
